@@ -10,7 +10,7 @@ return {
 		"williamboman/mason.nvim",
 		opts = {
 			ensure_installed = {
-				"clangd",
+				"cline",
 				"cmake-language-server",
 				"css-lsp",
 				"gopls",
@@ -248,6 +248,7 @@ return {
 				{ "kind_icon", gap = 1 },
 				{ "label", "label_description" },
 			}
+			opts.completion.menu.scrollbar = true
 			return opts
 			-- return opts
 		end,

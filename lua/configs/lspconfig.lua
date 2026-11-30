@@ -4,9 +4,10 @@ if version.minor < 11 or (version.minor == 11 and version.patch < 6) then
 end
 
 require("lspconfig")
-local M = {}
 
+local M = {}
 local map = vim.keymap.set
+local lsp_autogrp = vim.api.nvim_create_augroup("Lspgroup", {})
 local navic = require("nvim-navic")
 
 local settings = {
@@ -20,41 +21,15 @@ local settings = {
 	"tailwindcss",
 	"csharp_ls",
 	"bashls",
+	"systemd_lsp",
 	gradle_ls = {
 		filetypes = { "gradle", "groovy", "kotlin" },
 		allowParallelRun = true,
 	},
+	-- old config for new tsc
 	tsgo = {
 		cmd = { vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "bin", "tsc"), "--lsp", "--stdio" },
 	},
-	-- ts_ls = {
-	-- 	init_options = {
-	-- 		plugins = {
-	-- 			{
-	-- 				name = "@vue/typescript-plugin",
-	-- 				location = vim.fs.joinpath(
-	-- 					vim.fn.stdpath("data"),
-	-- 					"mason",
-	-- 					"packages",
-	-- 					"vue-language-server",
-	-- 					"node_modules",
-	-- 					"@vue",
-	-- 					"language-server"
-	-- 				),
-	-- 				languages = { "vue" },
-	-- 			},
-	-- 		},
-	-- 	},
-	-- 	filetypes = {
-	-- 		"javascript",
-	-- 		"javascriptreact",
-	-- 		"javascript.jsx",
-	-- 		"typescript",
-	-- 		"typescriptreact",
-	-- 		"typescript.tsx",
-	-- 		"vue",
-	-- 	},
-	-- },
 	pylsp = {
 		settings = {
 			pylsp = {
@@ -75,13 +50,11 @@ local settings = {
 			},
 		},
 	},
-	clangd = {
-		cmd = {
-			"clangd",
-			"--completion-style=detailed",
-			"--pch-storage=memory",
-			"-j",
-			"4",
+	clice = {
+		cmd = { "clice", "serve" },
+		filetypes = { "c", "cpp" },
+		settings = {
+			inlayHints = { enable = true },
 		},
 	},
 	lua_ls = {
@@ -101,13 +74,20 @@ local settings = {
 	},
 }
 
-M.on_attach = function(client, bufnr, lsp_name)
+---@param client vim.lsp.Client
+---@param bufnr integer
+---@param lsp_name string
+M.on_attach = function(client, bufnr)
 	local function opts(desc)
 		return { buffer = bufnr, desc = "LSP " .. desc }
 	end
 
-	if client.server_capabilities.documentSymbolProvider then
+	if client:supports_method("textDocument/documentSymbol") then
 		navic.attach(client, bufnr)
+	end
+
+	if client:supports_method("textDocument/inlayHint") then
+		vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
 	end
 
 	if client:supports_method("textDocument/signatureHelp") then
@@ -156,51 +136,47 @@ M.on_attach = function(client, bufnr, lsp_name)
 	map("n", "<leader>wl", function()
 		print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
 	end, opts("List workspace folders"))
-
-	if lsp_name == "clangd" then
-		map("n", "<leader>w", ":LspClangdSwitchSourceHeader<CR>", opts("Go to declaration"))
-	end
 end
 
-M.on_init = function(client, _)
-	-- if client.supports_method("textDocument/semanticTokens") then
-	-- 	client.server_capabilities.semanticTokensProvider = nil
-	-- end
-end
-
-M.capabilities = vim.lsp.protocol.make_client_capabilities()
-
-M.capabilities.textDocument.completion.completionItem = {
-	documentationFormat = { "markdown", "plaintext" },
-	snippetSupport = true,
-	preselectSupport = true,
-	insertReplaceSupport = true,
-	labelDetailsSupport = true,
-	deprecatedSupport = true,
-	commitCharactersSupport = true,
-	tagSupport = { valueSet = { 1 } },
-	resolveSupport = {
-		properties = {
-			"documentation",
-			"detail",
-			"additionalTextEdits",
+M.capabilities = (function()
+	local cap = vim.lsp.protocol.make_client_capabilities()
+	cap.textDocument.completion.completionItem = {
+		documentationFormat = { "markdown", "plaintext" },
+		snippetSupport = true,
+		preselectSupport = true,
+		insertReplaceSupport = true,
+		labelDetailsSupport = true,
+		deprecatedSupport = true,
+		commitCharactersSupport = true,
+		tagSupport = { valueSet = { 1 } },
+		resolveSupport = {
+			properties = {
+				"documentation",
+				"detail",
+				"additionalTextEdits",
+			},
 		},
-	},
-}
+	}
+	return cap
+end)()
 
 M.setup = function()
 	dofile(vim.g.base46_cache .. "lsp")
 	require("nvchad.lsp").diagnostic_config()
 
+	vim.api.nvim_create_autocmd("LspAttach", {
+		group = lsp_autogrp,
+		callback = function(args)
+			local client = vim.lsp.get_client_by_id(args.data.client_id)
+
+			if client ~= nil then
+				M.on_attach(client, args.buf)
+			end
+		end,
+	})
+
 	for k, v in pairs(settings) do
 		local name = type(k) == "string" and k or v
-
-		vim.api.nvim_create_autocmd("LspAttach", {
-			callback = function(args)
-				local client = vim.lsp.get_client_by_id(args.data.client_id)
-				M.on_attach(client, args.buf, name)
-			end,
-		})
 
 		if type(v) ~= "table" then
 			v = {}
