@@ -49,8 +49,8 @@ vim.keymap.set({ "x", "o" }, "as", function()
 end)
 
 local mapFunc = {
-	["["] = require("nvim-treesitter-textobjects.move").goto_previous,
-	["]"] = require("nvim-treesitter-textobjects.move").goto_next,
+	["["] = require("nvim-treesitter-textobjects.move").goto_previous_start,
+	["]"] = require("nvim-treesitter-textobjects.move").goto_next_start,
 }
 
 for key, f in pairs(mapFunc) do

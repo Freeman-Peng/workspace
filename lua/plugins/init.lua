@@ -102,7 +102,6 @@ return {
 			{ "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
 			{ "Marskey/telescope-sg" },
 			{ "debugloop/telescope-undo.nvim" },
-			{ "nvim-telescope/telescope-ui-select.nvim" },
 		},
 		keys = {
 			{ "<leader>fu", "<cmd>Telescope undo<CR>", desc = "open telescope undo extensions" },
@@ -345,5 +344,18 @@ return {
 		"j-hui/fidget.nvim",
 		event = "LspAttach",
 		opts = {},
+	},
+	{
+		"hedyhli/outline.nvim",
+		lazy = true,
+		cmd = { "Outline", "OutlineOpen" },
+		keys = { -- Example mapping to toggle outline
+			{ "<leader>o", "<cmd>Outline<CR>", desc = "Toggle outline" },
+		},
+		opts = {
+			outline_window = {
+				auto_close = true,
+			},
+		},
 	},
 }
