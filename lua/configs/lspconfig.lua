@@ -92,9 +92,19 @@ M.on_attach = function(client, bufnr)
 
 	if client:supports_method("textDocument/signatureHelp") then
 		vim.api.nvim_create_autocmd({ "CursorHoldI" }, {
-			group = vim.api.nvim_create_augroup("LspSignature", {}),
+			group = lsp_autogrp,
 			callback = function()
 				vim.lsp.buf.signature_help()
+			end,
+			buffer = bufnr,
+		})
+	end
+
+	if client:supports_method("textDocument/documentHighlight") then
+		vim.api.nvim_create_autocmd("CursorMoved", {
+			group = lsp_autogrp,
+			callback = function()
+				vim.lsp.buf.clear_references()
 			end,
 			buffer = bufnr,
 		})
