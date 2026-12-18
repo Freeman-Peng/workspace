@@ -48,17 +48,20 @@ vim.keymap.set({ "x", "o" }, "as", function()
 	require("nvim-treesitter-textobjects.select").select_textobject("@local.scope", "locals")
 end)
 
-local mapFunc = {
-	["["] = require("nvim-treesitter-textobjects.move").goto_previous_start,
-	["]"] = require("nvim-treesitter-textobjects.move").goto_next_start,
-}
+local move = require("nvim-treesitter-textobjects.move")
 
-for key, f in pairs(mapFunc) do
-	vim.keymap.set({ "x", "o", "n" }, key .. "f", function()
-		f("@function.outer", "textobjects")
-	end)
+vim.keymap.set({"x", "o", "n"}, "]s", function ()
+	move.goto_next_end("@function.inner", "textobjects")
+end)
 
-	vim.keymap.set({ "x", "o", "n" }, key .. "s", function()
-		f("@local.scope", "locals")
-	end)
-end
+vim.keymap.set({"x", "o", "n"}, "[s", function ()
+	move.goto_previous_start("@function.inner", "textobjects")
+end)
+
+vim.keymap.set({"x", "o", "n"}, "]f", function ()
+	move.goto_next("@function.outer", "textobjects")
+end)
+
+vim.keymap.set({"x", "o", "n"}, "[f", function ()
+	move.goto_previous("@function.outer", "textobjects")
+end)

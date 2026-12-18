@@ -35,3 +35,5 @@ end, { desc = "blankline jump to current context" })
 vim.keymap.del("n", "<leader>h")
 
 vim.keymap.del("n", "<leader>v")
+
+map({"i"},"<c-k>", function () vim.lsp.buf.signature_help { focus = false, silent = true, max_height = 7, border = "rounded" } end)

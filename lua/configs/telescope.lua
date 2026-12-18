@@ -1,8 +1,7 @@
-local opts = require("nvchad.configs.telescope")
-local M = {}
+local M = require("nvchad.configs.telescope")
 
-opts.extensions_list = { unpack(opts.extensions_list), "ast_grep", "undo" }
-opts.defaults.preview = {
+-- add preview for image by chafa
+M.defaults.preview = {
 	use_ft_detect = true,
 	mime_hook = function(filepath, bufnr, opts)
 		local check_ext = function(path, ext)
@@ -33,41 +32,7 @@ opts.defaults.preview = {
 	end,
 }
 
-opts.defaults.layout_config.vertical = { width = 0.88 }
-opts.defaults.layout_strategy = "vertical"
-
-require("telescope").setup(opts)
-require("telescope").load_extension("ui-select")
-require("telescope").load_extension("ast_grep")
-
-local live_grep_from_project_git_root = function()
-	local function is_git_repo()
-		vim.fn.system("git rev-parse --is-inside-work-tree")
-
-		return vim.v.shell_error == 0
-	end
-
-	local function get_git_root()
-		local dot_git_path = vim.fn.finddir(".git", ".;")
-		return vim.fn.fnamemodify(dot_git_path, ":h")
-	end
-
-	local opts = {}
-
-	if is_git_repo() then
-		opts = {
-			cwd = get_git_root(),
-		}
-	end
-
-	require("telescope.builtin").live_grep(opts)
-end
-
-vim.api.nvim_set_keymap(
-	"n",
-	"<Leader>fg",
-	"",
-	{ noremap = true, silent = true, callback = live_grep_from_project_git_root }
-)
+M.defaults.layout_config.vertical = { width = 0.88 }
+M.defaults.layout_strategy = "vertical"
 
 return M

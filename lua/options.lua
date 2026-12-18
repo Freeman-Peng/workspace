@@ -17,6 +17,7 @@ o.sidescrolloff = 8
 o.shada = "!,'100,<50,s10,h,r/private/"
 o.modeline = false
 o.relativenumber = true
+o.winborder = 'rounded'
 vim.opt.fillchars:append({ diff = "╱" })
 
 -- for wsl
